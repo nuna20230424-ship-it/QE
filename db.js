@@ -128,7 +128,7 @@ const DOMESTIC_MODELS = [
   'LG HV_K1200UA',
 ];
 // 분류 통계에서 0건이어도 항상 보여 줄 인증종류
-const CERT_TYPES = ['Google xTS', 'Netflix NTS', 'Amazon AVTS'];
+const CERT_TYPES = ['Google xTS', 'Netflix NTS', 'Amazon AVTS', 'YouTube YTS'];
 // 공백·밑줄·하이픈은 빼고 비교한다 — 'LG U+ UHD5K'(공백)와 'LG U+_UHD5K'(밑줄)처럼 구분자만 다르게 입력된다.
 // 상수 목록이라 리터럴로 넣는다(작은따옴표만 이스케이프).
 const normModel = (m) => m.toUpperCase().replace(/[\s_-]/g, '');

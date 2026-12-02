@@ -171,6 +171,7 @@ main { padding: 0 22px 40px; }
 .badge-netflix { background: #fde8e8; color: #c0392b; }
 .badge-google  { background: #e8f0fe; color: #1a73e8; }
 .badge-amazon  { background: #fff1de; color: #c77700; }
+.badge-youtube { background: #f3e8fd; color: #7b2cbf; }
 .badge-etc     { background: #eef2f8; color: var(--muted); }
 
 /* 상태 색 */

@@ -69,10 +69,11 @@ const CERT_COLORS = {
   netflix: ['#fde8e8', '#c0392b'],
   google: ['#e8f0fe', '#1a73e8'],
   amazon: ['#fff1de', '#c77700'],
+  youtube: ['#f3e8fd', '#7b2cbf'],
   etc: ['#eef2f8', '#6b7686'],
 };
 const certKind = (c) => (
-  /netflix/i.test(c) ? 'netflix' : /google/i.test(c) ? 'google' : /amazon/i.test(c) ? 'amazon' : 'etc'
+  /netflix/i.test(c) ? 'netflix' : /google/i.test(c) ? 'google' : /amazon/i.test(c) ? 'amazon' : /youtube/i.test(c) ? 'youtube' : 'etc'
 );
 const certBadge = (c) => {
   const [bg, fg] = CERT_COLORS[certKind(c)];

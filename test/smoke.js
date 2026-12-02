@@ -1851,6 +1851,10 @@ ok('룩업 섹션 레코드 정리 완료', repo.confluenceRowsInRange({}).lengt
   repo.remove(repo.getByConfluenceEventId(mA.id).id, '테스트');
   ok('합친 일정도 되살리지 않음', csync.syncEvents([mA, mB], { range: DR }).created === 0);
 
+  head('인증종류 YouTube YTS');
+  ok('Confluence 제목 [YTS] → YouTube YTS', cparse.parseTitle('[YTS][IR][3PL] YT-100 1st').cert_type === 'YouTube YTS');
+  ok('YTS 배지 색이 화면과 복사본에 같음', css.includes('.badge-youtube') && fs.readFileSync(path.join(__dirname, '..', 'report.js'), 'utf8').includes("youtube: ['#f3e8fd', '#7b2cbf']") && css.includes('.badge-youtube { background: #f3e8fd; color: #7b2cbf; }'));
+  ok('분류 통계에 YTS 행이 항상 나옴', repo.certSummary({ from: '2026-12-01', to: '2026-12-31' }).by_cert.some((c) => c.cert_type === 'YouTube YTS'));
 
   // 정리 실패가 테스트 결과를 뒤집지 않도록 분리한다. 임시 폴더가 남아도 OS가 회수한다.
   repo.close();

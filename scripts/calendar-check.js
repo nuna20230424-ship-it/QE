@@ -60,7 +60,7 @@ if (!id) {
   console.log('제목 첫 대괄호:');
   for (const [k, n] of [...bucket].sort((a, b) => b[1] - a[1])) console.log(`  ${k} : ${n}건`);
 
-  const qe = events.filter((e) => /\[(xts|nts|avts)\]/i.test(String(e.title || ''))).length;
+  const qe = events.filter((e) => /\[(xts|nts|avts|yts)\]/i.test(String(e.title || ''))).length;
   console.log('');
   if (qe === 0) {
     console.log('판정: ❌ QE Schedule 캘린더가 아니다.');

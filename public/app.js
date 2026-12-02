@@ -167,7 +167,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => (
 const fmtDate = (d) => (d ? d : '—');
 const fmtTs = (ts) => { try { return new Date(ts).toLocaleString('ko-KR', { dateStyle: 'short', timeStyle: 'short' }); } catch { return ts; } };
 const certClass = (c) => (
-  /netflix/i.test(c) ? 'netflix' : /google/i.test(c) ? 'google' : /amazon/i.test(c) ? 'amazon' : 'etc'
+  /netflix/i.test(c) ? 'netflix' : /google/i.test(c) ? 'google' : /amazon/i.test(c) ? 'amazon' : /youtube/i.test(c) ? 'youtube' : 'etc'
 );
 
 // ---- 요약 위젯 ----
@@ -718,7 +718,7 @@ function certStatsRange() {
 }
 
 // 조회 조건 정의: [키, 라벨, 선택지]. Test 목적은 등록된 값 + 미입력 묶음 '(미지정)'
-const CERT_TYPES = ['Netflix NTS', 'Google xTS', 'Amazon AVTS'];
+const CERT_TYPES = ['Netflix NTS', 'Google xTS', 'Amazon AVTS', 'YouTube YTS'];
 function certStatsFilterDefs() {
   return [
     ['region', '구분', ['국내', '해외']],

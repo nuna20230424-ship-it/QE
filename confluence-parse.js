@@ -6,6 +6,7 @@ const CERT_TYPES = {
   nts: 'Netflix NTS',
   avts: 'Amazon AVTS',
   atvs: 'Amazon AVTS', // 팀 제목에 자주 나오는 오타. AVTS 로 받는다 (2026-10-25 사용자 결정)
+  yts: 'YouTube YTS',
 };
 
 // Test type — 대시보드 드롭다운과 같은 4종

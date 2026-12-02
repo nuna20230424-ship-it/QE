@@ -433,6 +433,8 @@ ok('xTS test_type 미입력 = 3 slot (과소평가 방지)', slots('Google xTS',
 });
 ok('Amazon AVTS(=지시서 ATVS) = 4 slot', slots('Amazon AVTS', 'IR') === 4, String(slots('Amazon AVTS', 'IR')));
 ok('AVTS는 test_type과 무관', slots('Amazon AVTS', '파생') === 4);
+ok('YouTube YTS = 7 slot', slots('YouTube YTS', 'IR') === 7 && slots('YouTube YTS', '') === 7);
+ok('적용 규칙 라벨 — YTS', resources.ruleLabelOf({ cert_type: 'YouTube YTS', test_type: 'IR' }) === 'YTS');
 // 규칙에 없는 인증종류는 0으로 세지 않고 null → 호출부가 '미정의'로 모은다
 ok('규칙 없는 인증종류는 null', slots('알 수 없는 인증', 'IR') === null);
 ok('적용 규칙 라벨 — xTS 경량', resources.ruleLabelOf({ cert_type: 'Google xTS', test_type: 'MR' }) === 'xTS (MR, 파생)');

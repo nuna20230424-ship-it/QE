@@ -520,5 +520,6 @@
 - [x] 삭제 시 이벤트 id 를 `confluence_deleted_events` 에 남기고 동기화가 건너뜀 (합친 일정은 구성 id 전부 확인)
 - [x] 인증종류 YouTube YTS — 등록·필터 드롭다운, 서버 검증, 분류 통계, 배지(보라), 복사본 색, Confluence `[YTS]` 파싱
 - [x] `npm test` 790건 통과
-- [x] YTS 리소스 slot = 7 (사용자 결정, test_type 무관)
+- [x] YTS 리소스 slot = 7 (사용자 결정, test_type 무관) — **잠정값**
+- [ ] 첫 YTS 프로젝트 진행 후 실제 소요일로 slot 재산정 (**사용자**, `resources.js` SLOT_RULES·slotsOf)
 - [ ] push → 운영(172.16.5.102) 재배포 → 이미 되살아난 건은 한 번 더 삭제 (**사용자**)

@@ -18,7 +18,7 @@ const SLOT_RULES = [
   { cert: 'Google xTS',  label: 'xTS (IR, LR)',              slots: 3 },
   { cert: 'Netflix NTS', label: 'NTS (IR, LR, MR, 파생)',    slots: 12 },
   { cert: 'Amazon AVTS', label: 'ATVS',                      slots: 4 },
-  { cert: 'YouTube YTS', label: 'YTS',                       slots: 7 },  // 2026-12-02 사용자 결정
+  { cert: 'YouTube YTS', label: 'YTS',                       slots: 7 },  // 2026-12-02 잠정값 — 첫 YTS 프로젝트 진행 후 재산정 (사용자)
 ];
 
 // 의뢰 한 건의 소요 slot. 규칙에 없는 인증종류는 null을 돌려주고 호출부가 `미정의`로 모은다.

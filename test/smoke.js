@@ -1828,6 +1828,30 @@ ok('룩업 섹션 레코드 정리 완료', repo.confluenceRowsInRange({}).lengt
   ok('정리 이력 남김', repo.history(k1.id).some((h) => h.actor === '시스템' && h.detail.includes('공백 정리')));
   ok('다시 돌리면 0건 (재실행 안전)', repo.cleanModelNames() === 0);
 
+  head('대시보드에서 삭제한 Confluence 의뢰는 동기화가 되살리지 않는다');
+  // 2026-12-02 보고: 예약대기 목록에서 지운 건이 다음 동기화 회차에 다시 생긴다.
+  // Confluence 일정은 그대로 있는데 DB 에서 이벤트 id 가 사라져 '신규'로 보였기 때문이다.
+  const DR = { from: '2026-12-01', to: '2026-12-31' };
+  const dEv = { id: '20261202T010000Z--del-1@x', title: '[NTS][IR][3PL] DEL-100 1st', invitees: '이은경', start: '2026-12-10', end: '2026-12-12' };
+  ok('동기화로 생성', csync.syncEvents([dEv], { range: DR }).created === 1);
+  const dRow = repo.getByConfluenceEventId(dEv.id);
+  repo.remove(dRow.id, '테스트');
+  const dS = csync.syncEvents([dEv], { range: DR });
+  ok('삭제 후 재동기화해도 다시 만들지 않음', dS.created === 0 && !repo.getByConfluenceEventId(dEv.id), JSON.stringify(dS));
+  ok('삭제 건은 건너뜀으로 집계', dS.skipped === 1);
+  ok('같은 날 수기 의뢰가 있어도 거기 붙이지 않음', (() => {
+    const man = repo.create({ cert_type: 'Netflix NTS', model_name: 'DEL-100', round: '1', started_date: '2026-12-10', status: '예약대기' }, '테스트');
+    csync.syncEvents([dEv], { range: DR });
+    return !repo.get(man.id).confluence_event_id;
+  })());
+  // 여러 캘린더에 올린 같은 일정(합친 일정)도 지운 뒤 되살아나지 않아야 한다.
+  const mA = { id: '20261202T020000Z--del-2a@x', title: '[xTS][IR][3PL] DEL-200 1st', invitees: '조아라', start: '2026-12-15', end: '2026-12-16' };
+  const mB = { ...mA, id: '20261202T030000Z--del-2b@x', invitees: '문유림' };
+  csync.syncEvents([mA, mB], { range: DR });
+  repo.remove(repo.getByConfluenceEventId(mA.id).id, '테스트');
+  ok('합친 일정도 되살리지 않음', csync.syncEvents([mA, mB], { range: DR }).created === 0);
+
+
   // 정리 실패가 테스트 결과를 뒤집지 않도록 분리한다. 임시 폴더가 남아도 OS가 회수한다.
   repo.close();
   try { fs.rmSync(TMP, { recursive: true, force: true }); }

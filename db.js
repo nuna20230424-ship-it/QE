@@ -72,6 +72,17 @@ db.exec('CREATE INDEX IF NOT EXISTS idx_requests_completed_date ON requests (com
 // 수동 등록 건은 이 칸이 비어 있으므로 부분 인덱스로 제외한다(SQLite는 부분 유니크 인덱스를 지원한다).
 db.exec("CREATE UNIQUE INDEX IF NOT EXISTS idx_requests_confluence_event ON requests (confluence_event_id) WHERE confluence_event_id IS NOT NULL AND confluence_event_id <> ''");
 
+// 대시보드에서 지운 Confluence 의뢰의 이벤트 id. 의뢰 행이 사라지면 동기화가 같은 이벤트를 '신규'로 보고
+// 다시 만든다(2026-12-02 보고: 예약대기 목록에서 지운 건이 되살아남). 여기 남은 id 는 동기화가 건너뛴다.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS confluence_deleted_events (
+    event_id   TEXT PRIMARY KEY,  -- 지운 의뢰에 붙어 있던 Confluence 이벤트 id
+    request_id INTEGER,           -- 지운 의뢰 id (이력 추적용)
+    deleted_at TEXT NOT NULL,     -- 지운 시각
+    actor      TEXT               -- 지운 작업자
+  )
+`);
+
 const nowIso = () => new Date().toISOString();
 
 const ALLOWED = [
@@ -458,6 +469,12 @@ module.exports = {
     return db.prepare('SELECT * FROM requests WHERE confluence_event_id = ?').get(id);
   },
 
+  // 대시보드에서 지운 의뢰에 붙어 있던 이벤트인가. ids 중 하나라도 지운 것이면 true.
+  isConfluenceEventDeleted(ids) {
+    const q = db.prepare('SELECT 1 FROM confluence_deleted_events WHERE event_id = ?');
+    return (ids || []).some((id) => { const e = String(id ?? '').trim(); return e && !!q.get(e); });
+  },
+
   // 사람이 먼저 입력해 둔 의뢰에 Confluence 이벤트 id 를 붙인다.
   // `confluence_event_id` 는 ALLOWED 밖이다 — API PATCH 로 사람이 바꾸면 안 되는 값이라
   // 일반 update 경로를 열지 않고 동기화 전용으로 따로 둔다.
@@ -582,8 +599,15 @@ module.exports = {
   remove(id, actor) {
     const cur = this.get(id);
     if (!cur) return false;
-    db.prepare('DELETE FROM requests WHERE id = ?').run(id);
-    logHistory(id, actor, '삭제', `${cur.cert_type} / ${cur.model_name}`);
+    const eid = String(cur.confluence_event_id ?? '').trim();
+    db.transaction(() => {
+      db.prepare('DELETE FROM requests WHERE id = ?').run(id);
+      if (eid) {
+        db.prepare('INSERT OR REPLACE INTO confluence_deleted_events (event_id, request_id, deleted_at, actor) VALUES (?, ?, ?, ?)')
+          .run(eid, id, nowIso(), actor || '');
+      }
+    })();
+    logHistory(id, actor, '삭제', `${cur.cert_type} / ${cur.model_name}${eid ? ` (Confluence 이벤트 ${eid} 동기화 제외)` : ''}`);
     return true;
   },
 

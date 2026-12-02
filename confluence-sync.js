@@ -146,6 +146,12 @@ function upsertEvent(event, opts = {}) {
     return { action: 'skipped', eventId, reason: '인증종류 또는 모델명을 파싱하지 못했습니다.', warnings };
   }
 
+  // 대시보드에서 사람이 지운 건은 다시 만들지도, 수기 의뢰에 붙이지도 않는다.
+  // 합친 일정은 대표가 바뀔 수 있어 구성 이벤트 id 전부로 확인한다.
+  if (repo.isConfluenceEventDeleted(event.ids || [eventId])) {
+    return { action: 'skipped', eventId, reason: '대시보드에서 삭제한 일정이라 반영하지 않습니다.', warnings };
+  }
+
   // 합친 일정은 구성 이벤트 id 중 어느 것으로든 이미 이어져 있을 수 있다. 대표 id 가 아닌 것으로
   // 이어져 있으면 대표 id 로 옮긴다 — 대표가 아닌 이벤트가 나중에 지워져도 '사라진 일정' 으로 중단되지 않게.
   // 대표 이벤트 자체가 지워진 경우는 findMergeTarget 의 aliveIds 가 잡는다.

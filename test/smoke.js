@@ -1856,6 +1856,14 @@ ok('룩업 섹션 레코드 정리 완료', repo.confluenceRowsInRange({}).lengt
   head('인증종류 YouTube YTS');
   ok('Confluence 제목 [YTS] → YouTube YTS', cparse.parseTitle('[YTS][IR][3PL] YT-100 1st').cert_type === 'YouTube YTS');
   ok('YTS 배지 색이 화면과 복사본에 같음', css.includes('.badge-youtube') && fs.readFileSync(path.join(__dirname, '..', 'report.js'), 'utf8').includes("youtube: ['#f3e8fd', '#7b2cbf']") && css.includes('.badge-youtube { background: #f3e8fd; color: #7b2cbf; }'));
+  // 드롭다운 항목이 한 select 안에 두 번 들어가 있던 일(2026-12-02 운영 확인)이 다시 생기지 않게 한다.
+  const idx = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+  for (const sel of ['filter-cert', 'f-cert_type']) {
+    const body = idx.split(`id="${sel}"`)[1].split('</select>')[0];
+    const vals = [...body.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]);
+    ok(`${sel} 드롭다운에 중복 항목 없음`, vals.length === new Set(vals).size, vals.join(', '));
+    ok(`${sel} 드롭다운에 YouTube YTS 1개`, vals.filter((v) => v === 'YouTube YTS').length === 1);
+  }
   ok('분류 통계에 YTS 행이 항상 나옴', repo.certSummary({ from: '2026-12-01', to: '2026-12-31' }).by_cert.some((c) => c.cert_type === 'YouTube YTS'));
 
   // 정리 실패가 테스트 결과를 뒤집지 않도록 분리한다. 임시 폴더가 남아도 OS가 회수한다.

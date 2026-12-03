@@ -374,6 +374,13 @@ ok('클립보드에 text/html 직접 지정', appJs.includes("setData('text/html
 ok('클립보드에 text/plain 대체본 동봉', appJs.includes("setData('text/plain'"));
 ok('텍스트 대체본을 화면에 붙인 요소에서 추출', appJs.includes('withHiddenHolder(html, (h) => h.innerText'));
 
+// 리소스 대시보드가 /qe-app/ 아래로 프록시해 iframe 에 띄운다. 절대 경로(/api, /styles.css)를 쓰면
+// 프록시 경유 시 대시보드 자체 경로로 가 버리므로, API 는 상대 경로로만 부르고 정적 파일도 상대 경로를 유지한다.
+ok('API 호출이 상대 경로(앞 / 제거)', appJs.includes("fetch(path.replace(/^\\/+/, '')"));
+ok('app.js 에 절대 경로 fetch 없음', !/fetch\(\s*['"`]\//.test(appJs));
+const indexHtml = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'), 'utf8');
+ok('index.html 정적 파일이 상대 경로', !/(src|href)="\//.test(indexHtml));
+
 // ---------- Task 6. 영업일 계산 (주말·공휴일 제외) ----------
 head('Task 6-A. 영업일 계산');
 const holidays = require('../holidays');

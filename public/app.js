@@ -64,8 +64,9 @@ function nextDay(ds) {
 }
 
 // ---- API ----
+// 앞의 '/' 를 떼 상대 경로로 호출한다 — :3001 직접 접속과 리소스 대시보드 프록시(/qe-app/) 경유 모두 동작
 async function api(path, opts) {
-  const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  const res = await fetch(path.replace(/^\/+/, ''), { headers: { 'Content-Type': 'application/json' }, ...opts });
   if (res.status === 204) return null;
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(data.error || `요청 실패 (${res.status})`);
